@@ -332,7 +332,9 @@ async function run() {
 	await page.evaluate(() => window.host.abort("valid"));
 	assert.equal(await page.evaluate(() => window.host.mounted("valid")), 0, "cleanup removes the mounted root");
 
-	await page.screenshot({ path: path.join(evidence, "mounted.png"), fullPage: true });
+	await page.evaluate(() => document.querySelector("#cards").replaceChildren());
+	await render("screenshot", namespaced);
+	await page.screenshot({ path: path.join(evidence, "mounted.png") });
 	await page.evaluate(() => window.host.dispose());
 	assert.equal(await page.evaluate(() => window.host.renders.size), 0, "disable unregisters the fence");
 
