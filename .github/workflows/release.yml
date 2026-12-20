@@ -31,9 +31,18 @@ jobs:
       - name: Emit the type-only plugin API
         run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
       - name: Install this plugin's dependencies
-        run: npm install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
       - name: Build
         run: npm run build
+      - name: Check the tag names the built version
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./dist/manifest.json').version")
+          test "$GITHUB_REF_NAME" = "v$version" || test "$GITHUB_REF_NAME" = "$version"
       - name: Package the contents of dist/ at the archive root
         run: |
           set -euo pipefail
