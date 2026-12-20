@@ -33,7 +33,7 @@ In the desktop app, the folder button next to **Installed plugins** in
 the plugin id, `svg-blocks`, and the built files live in `dist/` inside it — never in
 a second nested `svg-blocks/` level.
 
-Then refresh the plugin list in **Settings → Community plugins** and enable
+Then, with Restricted mode off, refresh the plugin list in **Settings → Community plugins** and enable
 **SVG code blocks**. A newly discovered plugin starts disabled, and the host still
 decides app compatibility. Restart LearnHarness after replacing a build that is
 already loaded; refresh discovers packages, it does not hot-reload JavaScript.
@@ -101,6 +101,7 @@ A block is refused, with the reason shown next to its source, when it is:
 - not a valid SVG document, or missing both a `viewBox` and a numeric
   `width`/`height` pair (the viewBox is synthesized from the pair when only that is
   present),
+- nested so deeply that the engine's call stack runs out,
 - or referring to itself in a cycle.
 
 While the fence is still streaming the plugin shows a quiet placeholder and parses
@@ -123,9 +124,10 @@ npm run test:browser  # needs dist/ built and a Chrome; CHROME_PATH overrides th
 and mounts real bundles into a mock of the host's renderer boundary. It skips with a
 message when it cannot find Chrome.
 
-No lockfile is committed yet: none can be generated on the authoring device, so CI
-runs `npm install`. The first time anyone runs `npm install` locally,
-`package-lock.json` is written — commit it, and move CI to `npm ci`.
+`package-lock.json` is committed and CI installs with `npm ci`. `learnharness-plugin-api`
+is the type-only `file:.sdk` package, so emit `.sdk/` before `npm ci`. Without a
+LearnHarness checkout, copy the `types/` folder of the authoring skill (Settings →
+Community plugins → Download authoring skill) into `.sdk/` instead of running `npm run sdk`.
 
 This repository is a Community plugin. It is not merged into LearnHarness, and it is
 licensed AGPL-3.0-only like the app it plugs into.

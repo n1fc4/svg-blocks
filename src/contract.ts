@@ -20,6 +20,7 @@ export const ERRORS = {
 	invalidDocument: "SVG is not a valid SVG document.",
 	missingDimensions: "SVG needs a viewBox or numeric width and height.",
 	cyclicReference: "SVG contains a cyclic reference.",
+	tooDeep: "SVG is nested too deeply.",
 } as const;
 
 /** UTF-8 byte length, without allocating the whole buffer twice. */

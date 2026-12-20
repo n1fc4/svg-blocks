@@ -25,7 +25,17 @@ const PAINT_ATTRIBUTES: ReadonlySet<string> = new Set(["fill", "stroke", "color"
 
 let serial = 0;
 
+/** A figure nested past the engine's call stack fails with a message the learner can read. */
 export function renderSvg(source: string, containerDocument: Document): SVGSVGElement {
+	try {
+		return renderAdmitted(source, containerDocument);
+	} catch (error) {
+		if (error instanceof RangeError) throw new Error(ERRORS.tooDeep);
+		throw error;
+	}
+}
+
+function renderAdmitted(source: string, containerDocument: Document): SVGSVGElement {
 	admitSourceText(source);
 	const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
 	const sourceRoot = parsed.documentElement;
@@ -84,7 +94,8 @@ function admitTree(element: Element, context: PolicyContext): InkElement {
 			if (ELEMENTS.has(child.localName)) children.push(admitTree(child, context));
 			continue;
 		}
-		if (node.nodeType === 3 && isTextHolder(element.localName)) {
+		// CDATA sections are character data too; an `<![CDATA[a<b]]>` label is text.
+		if ((node.nodeType === 3 || node.nodeType === 4) && isTextHolder(element.localName)) {
 			const text = collapseWhitespace(node.nodeValue ?? "");
 			if (text !== "") children.push(text);
 		}

@@ -122,10 +122,20 @@ test("font families stay plain: any url() or function drops the whole value", ()
 	for (const value of ["url(#f)", "var(--font)", "rgb(1,2,3)", "a;b"]) {
 		assert.equal(admitAttribute("text", "font-family", value, context), null, value);
 	}
+	assert.deepEqual(admitAttribute("text", "font-family", "Fira  Sans , serif", context), { name: "font-family", value: "Fira  Sans , serif" });
 	assert.deepEqual(admitAttribute("text", "font-weight", "600", context), { name: "font-weight", value: "600" });
 	assert.equal(admitAttribute("text", "font-weight", "heavy", context), null);
 	assert.deepEqual(admitAttribute("text", "text-anchor", "middle", context), { name: "text-anchor", value: "middle" });
 	assert.deepEqual(admitAttribute("text", "dominant-baseline", "central", context), { name: "dominant-baseline", value: "central" });
 	assert.deepEqual(admitAttribute("tspan", "baseline-shift", "super", context), { name: "baseline-shift", value: "super" });
 	assert.deepEqual(admitAttribute("tspan", "baseline-shift", "2", context), { name: "baseline-shift", value: "2" });
+});
+
+test("a long run of spaces in a font family is refused in linear time", () => {
+	// A 64 KiB block can carry one attribute this long; it must not stall the page.
+	for (const value of ["a" + " ".repeat(60_000) + "!", "a" + " b".repeat(30_000) + "!", "a".repeat(30_000) + " ".repeat(30_000) + "!"]) {
+		const started = performance.now();
+		assert.equal(admitAttribute("text", "font-family", value, context), null);
+		assert.ok(performance.now() - started < 100, `took ${performance.now() - started} ms`);
+	}
 });

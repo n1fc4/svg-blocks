@@ -302,6 +302,16 @@ async function run() {
 		EXPECTED.cyclicReference,
 	);
 
+	await violation(
+		"too-deep",
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${"<g>".repeat(4900)}<rect width="1" height="1"/>${"</g>".repeat(4900)}</svg>`,
+		EXPECTED.tooDeep,
+	);
+
+	const cdata = await render("cdata", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><text x="2" y="12" font-size="10"><![CDATA[a<b & c]]></text></svg>');
+	assert.equal(cdata.svg, true, JSON.stringify(cdata));
+	assert.ok(cdata.svgHtml.includes("a&lt;b &amp; c"), `CDATA text survives as text: ${cdata.svgHtml}`);
+
 	const beforePending = await parses();
 	const pending = await render("pending", "<<<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10", true);
 	assert.equal(pending.svg, false, "an incomplete fence parses nothing");

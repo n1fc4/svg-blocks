@@ -37,7 +37,9 @@ const FRAGMENT = /^#([A-Za-z_][-A-Za-z0-9_.]{0,63})$/;
 const LOCAL_URL = /^url\(\s*#([A-Za-z_][-A-Za-z0-9_.]{0,63})\s*\)$/;
 const HEX_COLOUR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const COLOUR_FUNCTION = /^(?:rgba?|hsla?)\(\s*[-+.0-9%,\/\s]+\)$/i;
-const FONT_FAMILY_PART = String.raw`(?:[A-Za-z][A-Za-z0-9 _-]*|"[A-Za-z0-9 _-]+"|'[A-Za-z0-9 _-]+')`;
+// Spaces sit between words only, so no run of spaces can be matched two ways and
+// a long run of them cannot make the match quadratic.
+const FONT_FAMILY_PART = String.raw`(?:[A-Za-z][A-Za-z0-9_-]*(?: +[A-Za-z0-9_-]+)*|"[A-Za-z0-9 _-]+"|'[A-Za-z0-9 _-]+')`;
 const FONT_FAMILY = new RegExp(`^${FONT_FAMILY_PART}(?:\\s*,\\s*${FONT_FAMILY_PART})*$`);
 const FONT_WEIGHT = /^(?:[1-9]00|normal|bold|bolder|lighter)$/;
 const FONT_STYLE = /^(?:normal|italic|oblique)$/;

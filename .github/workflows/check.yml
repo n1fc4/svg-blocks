@@ -24,7 +24,7 @@ jobs:
       - name: Emit the type-only plugin API
         run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
       - name: Install this plugin's dependencies
-        run: npm install
+        run: npm ci
       - name: Typecheck
         run: npm run typecheck
       - name: Unit tests
@@ -56,7 +56,7 @@ jobs:
       - name: Emit the type-only plugin API
         run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
       - name: Install this plugin's dependencies
-        run: npm install
+        run: npm ci
       - name: Build
         run: npm run build
       - id: chrome
