@@ -1,0 +1,41 @@
+/* Scoped under .svg-blocks only: no card, no border, nothing in the shared page. */
+
+.svg-blocks {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	margin: 0.75rem 0;
+}
+
+.svg-blocks > svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.svg-blocks--pending {
+	min-height: 4rem;
+}
+
+.svg-blocks__spinner {
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 999px;
+	opacity: 0.4;
+	animation: svg-blocks-spin 0.8s linear infinite;
+}
+
+@keyframes svg-blocks-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.svg-blocks__spinner {
+		animation: none;
+	}
+}

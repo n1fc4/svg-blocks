@@ -1,0 +1,60 @@
+name: Release
+
+# Runs only when a v* tag is pushed. Nothing here publishes anything on its own:
+# the user asks for a release, then the tag is pushed.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the LearnHarness plugins API
+        uses: actions/checkout@v4
+        with:
+          repository: amosblomqvist/learnharness
+          ref: 87f373f1e1d9c11c7c0a2d4db20b49b976262731
+          path: .lh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install LearnHarness dependencies
+        run: npm ci
+        working-directory: .lh
+      - name: Emit the type-only plugin API
+        run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
+      - name: Install this plugin's dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
+      - name: Package the contents of dist/ at the archive root
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./dist/manifest.json').version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          (cd dist && zip -q -r "../svg-blocks-$version.zip" .)
+          ls -l "svg-blocks-$version.zip"
+      - name: Check the archive against the catalog limits
+        run: |
+          set -euo pipefail
+          archive="svg-blocks-$VERSION.zip"
+          entries=$(unzip -l "$archive" | tail -n 1 | awk '{print $2}')
+          expanded=$(unzip -l "$archive" | tail -n 1 | awk '{print $1}')
+          compressed=$(stat -c %s "$archive")
+          echo "entries=$entries expanded=$expanded compressed=$compressed"
+          test "$entries" -le 768
+          test "$expanded" -le $((48 * 1024 * 1024))
+          test "$compressed" -le $((16 * 1024 * 1024))
+          unzip -t "$archive"
+          unzip -p "$archive" manifest.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=JSON.parse(s);if(m.id!=='svg-blocks')process.exit(1);console.log('manifest',m.id,m.version)})"
+      - name: Create the GitHub release with the archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" "svg-blocks-$VERSION.zip" --title "SVG code blocks $VERSION" --generate-notes

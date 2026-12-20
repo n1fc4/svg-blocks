@@ -1,0 +1,69 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the LearnHarness plugins API
+        uses: actions/checkout@v4
+        with:
+          repository: amosblomqvist/learnharness
+          ref: 87f373f1e1d9c11c7c0a2d4db20b49b976262731
+          path: .lh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install LearnHarness dependencies
+        run: npm ci
+        working-directory: .lh
+      - name: Emit the type-only plugin API
+        run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
+      - name: Install this plugin's dependencies
+        run: npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Upload the built package
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the LearnHarness plugins API
+        uses: actions/checkout@v4
+        with:
+          repository: amosblomqvist/learnharness
+          ref: 87f373f1e1d9c11c7c0a2d4db20b49b976262731
+          path: .lh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install LearnHarness dependencies
+        run: npm ci
+        working-directory: .lh
+      - name: Emit the type-only plugin API
+        run: node .lh/scripts/build-plugin-types.mjs "$GITHUB_WORKSPACE/.sdk"
+      - name: Install this plugin's dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
+      - id: chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+      - name: Browser tests
+        run: npm run test:browser
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
