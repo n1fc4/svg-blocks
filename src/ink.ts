@@ -53,9 +53,10 @@ export function isFrozenContainer(tag: string): boolean {
 /** True when a block states an opaque paint that covers the whole viewBox. */
 export function paintsOpaqueBackground(root: InkElement, viewBox: ViewBox): boolean {
 	const visit = (node: InkElement, transformed: boolean): boolean => {
-		const inert = INERT_CONTAINERS.has(node.tag.toLowerCase());
+		// A rect in defs, a clip path, a mask, a pattern or a symbol paints nothing.
+		if (INERT_CONTAINERS.has(node.tag.toLowerCase())) return false;
 		const nested = transformed || node.attributes.transform !== undefined;
-		if (!inert && node.tag === "rect" && !nested && coversViewBox(node.attributes, viewBox)) return true;
+		if (node.tag === "rect" && !nested && coversViewBox(node.attributes, viewBox)) return true;
 		for (const child of node.children) {
 			if (typeof child === "string") continue;
 			if (visit(child, nested)) return true;

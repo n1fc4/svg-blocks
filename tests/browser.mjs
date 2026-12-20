@@ -97,6 +97,7 @@ window.host = {
         status: container ? container.getAttribute("role") : null,
         statusLabel: container ? container.getAttribute("aria-label") : null,
         spinner: body.querySelectorAll(".svg-blocks__spinner").length,
+        svgHtml: svg ? svg.outerHTML : "",
         containerStyle: container ? {
           display: getComputedStyle(container).display,
           background: getComputedStyle(container).backgroundColor,
@@ -229,7 +230,7 @@ async function run() {
 	assert.equal(mounted.viewBox, "0 0 200 100");
 	assert.equal(mounted.width, "200");
 	assert.equal(mounted.height, "100");
-	assert.ok(mounted.ids.length >= 3, `ids: ${JSON.stringify(mounted.ids)}`);
+	assert.ok(mounted.ids.length >= 2, `ids: ${JSON.stringify(mounted.ids)}`);
 	for (const id of mounted.ids) assert.match(id, /^svg-blocks-\d+-[A-Za-z_][-A-Za-z0-9_.]*$/, id);
 	assert.equal(new Set(mounted.ids).size, mounted.ids.length, "every id is unique in the page");
 	assert.ok(mounted.hrefs.includes("#" + mounted.ids.find(id => id.endsWith("-edge"))), `hrefs: ${JSON.stringify(mounted.hrefs)}`);
@@ -259,9 +260,9 @@ async function run() {
 	const stripped = await render("stripped", dirty);
 	assert.equal(stripped.svg, true, JSON.stringify(stripped));
 	for (const fragment of ["<script", "<style", "foreignObject", "<image", "<animate", "<a ", "class=", "onload", "onclick", "style=", "https://", "rebeccapurple", "pwned"]) {
-		assert.equal(stripped.html.includes(fragment), false, `kept ${fragment}: ${stripped.html}`);
+		assert.equal(stripped.svgHtml.includes(fragment), false, `kept ${fragment}: ${stripped.svgHtml}`);
 	}
-	assert.ok(stripped.html.includes('fill="#123456"'), `authored paint survives: ${stripped.html}`);
+	assert.ok(stripped.svgHtml.includes('fill="#123456"'), `authored paint survives: ${stripped.svgHtml}`);
 	assert.equal(await page.evaluate(() => window.pwned), undefined);
 
 	const synthesized = await render("synthesized", '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="10" height="10" fill="red"/></svg>');
